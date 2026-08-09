@@ -1,0 +1,75 @@
+Scale -1 1 1
+LookAt 0 1 1 0 -0.5 0 0 1 0
+Camera "perspective" "float fov" [39.5]
+
+Film "image" "string filename" ["pbrt.exr"]
+	"integer xresolution" [256] "integer yresolution" [256]
+	
+Sampler "halton" "integer pixelsamples" [8]
+
+Integrator "path"
+
+
+WorldBegin
+
+# ---- Area Light (ceiling light) ----
+AttributeBegin
+	Translate 0.9 -0.8 0.0
+	LightSource "point" "rgb I" [ 1 1 1 ] 
+#	Material "matte" "color Kd" [0 0 0]
+#	AreaLightSource "area" "color L" [1000 1000 1000] "integer nsamples" [20]
+#	Scale 0.001 0.001 0.001
+#	Shape "trianglemesh"
+#		"point P" [ -1 0 -1   1 0 -1   1 0 1   -1 0 1 ]
+#		"integer indices" [ 0 1 2   2 3 0 ]
+AttributeEnd
+
+# ---- Floor (white) ----
+AttributeBegin
+	Material "matte" "color Kd" [0.725 0.71 0.68]
+	Shape "trianglemesh"
+		"point P" [ -1 -1 1   1 -1 1   1 -1 -1   -1 -1 -1 ]
+		"integer indices" [ 0 1 2   2 3 0 ]
+AttributeEnd
+
+# ---- Ceiling (white) ----
+AttributeBegin
+	Material "matte" "color Kd" [0.725 0.71 0.68]
+	Shape "trianglemesh"
+		"point P" [ 1 1 -1 1 1 1 -1 1 1 -1 1 -1 ]
+		"integer indices" [ 0 3 2   2 1 0 ]
+AttributeEnd
+
+## ---- Back wall (white) ----
+#AttributeBegin
+#	Material "matte" "color Kd" [0.725 0.71 0.68]
+#	Shape "trianglemesh"
+#		"point P" [ 1 -1 -1 1 1 -1 -1 1 -1 -1 -1 -1 ]
+#		"integer indices" [ 0 1 2   2 3 0 ]
+#AttributeEnd
+#
+## ---- Left wall (red) ----
+#AttributeBegin
+#	Material "matte" "color Kd" [0.63 0.065 0.05]
+#	Shape "trianglemesh"
+#		"point P" [ 1 -1 1 1 1 1 1 1 -1 1 -1 -1 ]
+#		"integer indices" [ 0 1 2   2 3 0 ]
+#AttributeEnd
+#
+## ---- Right wall (green) ----
+#AttributeBegin
+#	Material "matte" "color Kd" [0.14 0.45 0.091]
+#	Shape "trianglemesh"
+#		"point P" [ -1 1 -1 -1 1 1 -1 -1 1 -1 -1 -1 ]
+#		"integer indices" [ 0 1 2   2 3 0 ]
+#AttributeEnd
+
+# ---- Test object ----
+AttributeBegin
+	Translate 0 -0.9625 0
+	Scale 0.3 0.3 0.3
+	Material "mirror"
+    Include "geometry/room-teapot.pbrt"
+AttributeEnd
+
+WorldEnd

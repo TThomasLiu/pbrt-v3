@@ -3,3 +3,14 @@ src/build
 src/bin
 src/objs
 .sconsign.dblite
+
+build/
+
+# Python tools (uv env, generated input/output, caches)
+tools/.venv
+tools/uv.lock
+tools/__pycache__/
+tools/input/*
+tools/output/*
+!tools/input/.gitkeep
+!tools/output/.gitkeep
