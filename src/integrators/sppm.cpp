@@ -195,11 +195,13 @@ void SPPMIntegrator::Render(const Scene &scene) {
                         // Accumulate direct illumination at SPPM camera ray
                         // intersection
                         Vector3f wo = -ray.d;
-                        if (depth == 0 || specularBounce)
-                            pixel.Ld += beta * isect.Le(wo);
-                        pixel.Ld +=
-                            beta * UniformSampleOneLight(isect, scene, arena,
-                                                         *tileSampler);
+                        if (directLighting) {
+                            if (depth == 0 || specularBounce)
+                                pixel.Ld += beta * isect.Le(wo);
+                            pixel.Ld +=
+                                beta * UniformSampleOneLight(isect, scene, arena,
+                                                             *tileSampler);
+                        }
 
                         // Possibly create visible point and end camera path
                         bool isDiffuse = bsdf.NumComponents(BxDFType(
@@ -512,9 +514,10 @@ Integrator *CreateSPPMIntegrator(const ParamSet &params,
     int photonsPerIter = params.FindOneInt("photonsperiteration", -1);
     int writeFreq = params.FindOneInt("imagewritefrequency", 1 << 31);
     Float radius = params.FindOneFloat("radius", 1.f);
+    bool directLighting = params.FindOneBool("directlighting", true);
     if (PbrtOptions.quickRender) nIterations = std::max(1, nIterations / 16);
     return new SPPMIntegrator(camera, nIterations, photonsPerIter, maxDepth,
-                              radius, writeFreq);
+                              radius, writeFreq, directLighting);
 }
 
 }  // namespace pbrt

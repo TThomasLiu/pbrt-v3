@@ -26,6 +26,9 @@ MITSUBA_XML = "../../Caustic-flow-renderer/scenes/cbox/cbox_ring.xml"
 # MITSUBA_XML = "../../Caustic-flow-renderer/scenes/cbox/cbox_dotted_slab.xml"
 # MITSUBA_XML = "../../Caustic-flow-renderer/scenes/cbox/cbox_mirror_sphere.xml"
 # MITSUBA_XML = "../../Caustic-flow-renderer/scenes/cbox/cbox_sphere.xml"
+# MITSUBA_XML = "../../Caustic-flow-renderer/scenes/cbox/cbox_flat_mirror.xml"
+# MITSUBA_XML = "../../Caustic-flow-renderer/scenes/cbox/cbox_convex_slab.xml"
+# MITSUBA_XML = "../../Caustic-flow-renderer/scenes/cbox/cbox_slab.xml"
 
 TOOLS_DIR = Path(__file__).resolve().parent
 REPO_ROOT = TOOLS_DIR.parent

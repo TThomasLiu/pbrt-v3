@@ -11,6 +11,8 @@ scene that uses photon mapping, by:
        - type="sphere"/"disk"/"cylinder": mapped directly onto pbrt's
          native equivalent Shape (see build_primitive_shape_lines), no mesh
          conversion needed.
+       - type="rectangle": emitted directly as a 2-triangle mesh (pbrt has
+         no native rectangle primitive).
      Either way, the resulting Shape statement(s) are prefixed with pbrt
      Scale/Rotate/Translate commands copied from the Mitsuba transform stack
      in *reverse* order: Mitsuba applies a transform stack to a point in
@@ -31,9 +33,9 @@ Assumptions (per the fixed scene convention this tool targets):
   - Exactly one light: either a shapeless <emitter type="point"> or a
     <shape type="rectangle"> with a nested <emitter type="area">.
   - Exactly one target object: a <shape id="target_obj"> (override with
-    --target-id), type "obj", "sphere", "disk", or "cylinder" (cylinder only
-    without explicit p0/p1), whose BSDF is either conductor/material=none
-    (delta mirror) or dielectric (glass).
+    --target-id), type "obj", "sphere", "disk", "cylinder" (only without
+    explicit p0/p1), or "rectangle", whose BSDF is either
+    conductor/material=none (delta mirror) or dielectric (glass).
 
 Usage:
     uv run mitsuba_to_scene.py input/mitsuba/cbox_paraboloid.xml
@@ -226,9 +228,22 @@ def build_primitive_shape_lines(shape_elem: ET.Element) -> tuple[list[str], list
             '"float zmin" [0] "float zmax" [1]'
         ]
 
+    if kind == "rectangle":
+        # Mitsuba's rectangle is the unit square (x,y in [-1,1], z=0) in
+        # local space -- the same canonical quad build_light_block uses for
+        # the area light. pbrt has no native rectangle primitive though, so
+        # emit it directly as a 2-triangle mesh, positioned entirely via the
+        # transform command stack (same as sphere/disk/cylinder above -- no
+        # obj2pbrt or mitsuba module needed).
+        return [], [
+            'Shape "trianglemesh"',
+            '"point P" [ -1 -1 0   1 -1 0   1 1 0   -1 1 0 ]',
+            '"integer indices" [ 0 1 2   2 3 0 ]',
+        ]
+
     sys.exit(
         f'Unsupported target_obj shape type {kind!r} '
-        '(expected "obj", "sphere", "disk", or "cylinder")'
+        '(expected "obj", "sphere", "disk", "cylinder", or "rectangle")'
     )
 
 
@@ -263,7 +278,7 @@ def target_material_line(root: ET.Element, shape_elem: ET.Element) -> str:
                 f"Only conductor material=\"none\" is supported, got "
                 f"{material.attrib.get('value')!r}"
             )
-        return 'Material "mirror"'
+        return 'Material "mirror" "color Kr" [1.0 1.0 1.0]'
     if kind == "dielectric":
         int_ior = find_named_child(bsdf, "float", "int_ior")
         ext_ior = find_named_child(bsdf, "float", "ext_ior")

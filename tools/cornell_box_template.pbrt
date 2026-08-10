@@ -4,11 +4,11 @@ Camera "perspective" "float fov" [39.5]
 
 Film "image" "string filename" ["pbrt.exr"]
 	"integer xresolution" [256] "integer yresolution" [256]
-	
-Sampler "halton" "integer pixelsamples" [8]
 
-Integrator "path"
+Sampler "halton" "integer pixelsamples" [4]
 
+#Integrator "path"
+Integrator "sppm" "integer numiterations" [64] "integer photonsperiteration" [-1] "float radius" [.01] "integer maxdepth" [2] "bool directlighting" "false"
 
 WorldBegin
 
@@ -32,13 +32,13 @@ AttributeBegin
 		"integer indices" [ 0 1 2   2 3 0 ]
 AttributeEnd
 
-# ---- Ceiling (white) ----
-AttributeBegin
-	Material "matte" "color Kd" [0.725 0.71 0.68]
-	Shape "trianglemesh"
-		"point P" [ 1 1 -1 1 1 1 -1 1 1 -1 1 -1 ]
-		"integer indices" [ 0 3 2   2 1 0 ]
-AttributeEnd
+## ---- Ceiling (white) ----
+#AttributeBegin
+#	Material "matte" "color Kd" [0.725 0.71 0.68]
+#	Shape "trianglemesh"
+#		"point P" [ 1 1 -1 1 1 1 -1 1 1 -1 1 -1 ]
+#		"integer indices" [ 0 3 2   2 1 0 ]
+#AttributeEnd
 
 ## ---- Back wall (white) ----
 #AttributeBegin
